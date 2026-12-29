@@ -63,6 +63,11 @@ export type HoverPickerProps<T> = {
    * left, and the grid only ever scrolls vertically. */
   readonly compact?: boolean | undefined
   readonly placement?: Placement | undefined
+  /** `"hover"` (default) opens on hover intent as well as click; `"click"`
+   * opens only on click/Enter/Space and ignores pointer enter/leave. */
+  readonly openOn?: "hover" | "click" | undefined
+  /** Adds a bottom-right corner drag handle to resize the popover. */
+  readonly resizable?: boolean | undefined
   readonly searchPlaceholder?: string | undefined
   readonly "aria-label": string
   readonly className?: string | undefined
@@ -95,6 +100,8 @@ export function HoverPicker<T>({
   itemLabel,
   compact = false,
   placement = "bottom",
+  openOn = "hover",
+  resizable = false,
   searchPlaceholder = "Search…",
   "aria-label": ariaLabel,
   className,
@@ -207,6 +214,8 @@ export function HoverPicker<T>({
     setActiveFilterIds(new Set())
   }, [])
 
+  const opensOnHover = openOn === "hover"
+
   return (
     <>
       <button
@@ -216,9 +225,9 @@ export function HoverPicker<T>({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         className={cx(styles.trigger, className)}
-        onPointerEnter={handleTriggerPointerEnter}
+        onPointerEnter={opensOnHover ? handleTriggerPointerEnter : triggerPreload}
         onFocus={triggerPreload}
-        onPointerLeave={scheduleClose}
+        onPointerLeave={opensOnHover ? scheduleClose : undefined}
         onClick={() => (isOpen ? close() : open())}
       >
         {trigger}
@@ -236,11 +245,12 @@ export function HoverPicker<T>({
                 "nopan",
                 styles.popover,
                 compact && styles.compact,
+                resizable && styles.resizable,
                 position === null && styles.measuring,
               )}
               style={position === null ? undefined : { top: position.top, left: position.left }}
-              onPointerEnter={cancelScheduledClose}
-              onPointerLeave={scheduleClose}
+              onPointerEnter={opensOnHover ? cancelScheduledClose : undefined}
+              onPointerLeave={opensOnHover ? scheduleClose : undefined}
             >
               <SearchField
                 ref={searchInputRef}

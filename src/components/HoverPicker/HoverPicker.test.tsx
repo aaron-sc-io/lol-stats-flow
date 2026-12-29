@@ -90,6 +90,41 @@ describe("HoverPicker", () => {
     expect(screen.getByRole("dialog", { name: "Choose champion" })).toBeTruthy()
   })
 
+  it('with openOn="click", ignores hover and stays open when the pointer leaves', () => {
+    // Given a click-only picker
+    render(
+      <HoverPicker
+        trigger={<span>+</span>}
+        items={CHAMPIONS}
+        getKey={(champion) => champion.id}
+        renderItem={(champion) => champion.name}
+        searchText={(champion) => champion.name}
+        onSelect={vi.fn()}
+        openOn="click"
+        resizable
+        aria-label="Choose champion"
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Choose champion" })
+
+    // When the pointer hovers past the hover-intent delay
+    fireEvent.pointerEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+
+    // Then it stays closed
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    // And a click opens it, and leaving the trigger does not close it
+    fireEvent.click(trigger)
+    fireEvent.pointerLeave(trigger)
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(screen.getByRole("dialog", { name: "Choose champion" })).toBeTruthy()
+  })
+
   it("filters the grid by search text", () => {
     // Given an open picker
     renderPicker(vi.fn())

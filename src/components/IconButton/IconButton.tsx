@@ -26,6 +26,8 @@ export type IconButtonProps = {
   readonly onClick?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined
   readonly className?: string | undefined
   readonly type?: "button" | "submit" | undefined
+  /** Makes it a toggle button: sets `aria-pressed` and the pressed style. */
+  readonly pressed?: boolean | undefined
   /** Visual QA only — see `src/lib/demo-state.ts`. */
   readonly demoState?: DemoState | undefined
 }
@@ -46,6 +48,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     onClick,
     className,
     type = "button",
+    pressed,
     demoState,
   },
   ref,
@@ -56,6 +59,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         ref={ref}
         type={type}
         aria-label={ariaLabel}
+        aria-pressed={pressed}
+        data-pressed={pressed === true ? "" : undefined}
         disabled={disabled}
         onClick={onClick}
         className={cx(styles.button, styles[variant], className)}

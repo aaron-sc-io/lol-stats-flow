@@ -70,6 +70,12 @@ export function ButtonsSection() {
           <GallerySwatch label="Subtle variant">
             <IconButton icon="grip" aria-label="Reorder" variant="subtle" />
           </GallerySwatch>
+          <GallerySwatch label="Toggle off">
+            <IconButton icon="search" aria-label="Zoom" pressed={false} />
+          </GallerySwatch>
+          <GallerySwatch label="Toggle on">
+            <IconButton icon="search" aria-label="Zoom" pressed />
+          </GallerySwatch>
         </div>
       </section>
     </>

@@ -41,3 +41,10 @@
   background-color: var(--border-default);
   color: var(--text-primary);
 }
+
+/* Toggle on: inverted chip, like the selected SegmentedControl segment. */
+.button[data-pressed],
+.button[data-pressed]:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: var(--surface-node);
+}

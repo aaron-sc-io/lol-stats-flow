@@ -117,6 +117,8 @@ Easing: `cubic-bezier(0.2, 0, 0, 1)`. Under `prefers-reduced-motion: reduce`, al
   - Controls and MiniMap fully restyled; attribution placed per license.
 - **HoverPicker** (roster picker, item shop):
   - Opens after a 150ms hover intent and closes after a 250ms leave grace.
+  - The item shop is click-only (`openOn="click"`): it opens from the slot's `+`, stays open until
+    Esc, an outside click or a selection, and resizes from its bottom-right corner (`resizable`).
   - Search field at the top, then a row of icon filter buttons, each with a text tooltip.
   - Disabled entries are greyed with a "not modeled" badge and `aria-disabled`.
 - **Inputs:** custom range slider, number steppers, and a headless listbox in place of native `<select>`. Themed thin scrollbars.

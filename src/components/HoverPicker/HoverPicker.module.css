@@ -27,6 +27,17 @@
   visibility: hidden;
 }
 
+/* Native bottom-right corner drag handle; the grid scrolls inside. */
+.resizable {
+  overflow: hidden;
+  min-width: 240px;
+  min-height: 200px;
+  max-width: 90vw;
+  max-height: 90vh;
+  height: 400px;
+  resize: both;
+}
+
 /* Everything below the search field: filters stacked above the grid by
    default; side-by-side (filter rail | grid) in compact mode. */
 .body {
