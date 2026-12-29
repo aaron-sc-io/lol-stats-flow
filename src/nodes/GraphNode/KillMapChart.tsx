@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { KillMapCell, KillMapData, KillOutcome } from "@/graph/resist-sweep"
 import { cx } from "@/lib/cx"
 import { formatSignedInt } from "./EffectiveDamageChart"
@@ -106,6 +106,50 @@ export function KillMapChart({
   const axisTitle = data.axis === "magicResist" ? "Magic Resist" : "Armor"
   const bonusAxisWord = data.axis === "magicResist" ? "magic resist" : "armor"
 
+  // Thousands of cells: drawn once in a nested SVG whose viewBox is the grid
+  // itself (one unit per cell), stretched onto the plot box. Resizing only
+  // changes that SVG's width/height, never the memoized cell elements; the
+  // hover highlight is a separate overlay so hovering doesn't re-render them.
+  const cellElements = useMemo(
+    () =>
+      cells.map((cell, index) => {
+        const resistIndex = index % colCount
+        const rowFromTop = rowCount - 1 - Math.floor(index / colCount)
+        return (
+          // biome-ignore lint/a11y/noStaticElementInteractions: SVG heatmap cell updates hover readout tooltip
+          <rect
+            key={`${cell.hp}-${cell.resist}`}
+            x={resistIndex}
+            y={rowFromTop}
+            width={1}
+            height={1}
+            fill={outcomeFill(cell.outcome)}
+            className={styles.killMapCell}
+            data-resist={cell.resist}
+            data-hp={cell.hp}
+            data-outcome={cell.outcome}
+            onMouseEnter={() => setHoveredCell(cell)}
+            onMouseLeave={() => setHoveredCell(null)}
+          />
+        )
+      }),
+    [cells, colCount, rowCount],
+  )
+  const cellLayer = (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: nested viewport inside the outer role="img" kill map, which carries the accessible name
+    <svg
+      x={PAD_LEFT}
+      y={PAD_TOP}
+      width={plotWidth}
+      height={plotHeight}
+      viewBox={`0 0 ${colCount} ${rowCount}`}
+      preserveAspectRatio="none"
+      shapeRendering="crispEdges"
+    >
+      {cellElements}
+    </svg>
+  )
+
   const legendItems = [
     { key: "onlyA", label: `Only ${labelA} kills`, fill: "var(--killmap-only-a)" },
     { key: "onlyB", label: `Only ${labelB} kills`, fill: "var(--killmap-only-b)" },
@@ -133,37 +177,18 @@ export function KillMapChart({
           aria-label={`Kill map comparing ${labelA} and ${labelB}`}
           className={styles.killMapSvg}
         >
-          <g>
-            {hps.map((hp, hpIndex) => {
-              const rowFromTop = rowCount - 1 - hpIndex
-              const y = PAD_TOP + rowFromTop * cellH
-              return resists.map((resist, resistIndex) => {
-                const cell = cells[hpIndex * resists.length + resistIndex]
-                if (cell === undefined) {
-                  return null
-                }
-                const x = PAD_LEFT + resistIndex * cellW
-                const isHovered = hoveredCell?.resist === cell.resist && hoveredCell?.hp === cell.hp
-                return (
-                  // biome-ignore lint/a11y/noStaticElementInteractions: SVG heatmap cell updates hover readout tooltip
-                  <rect
-                    key={`${hp}-${resist}`}
-                    x={x}
-                    y={y}
-                    width={cellW}
-                    height={cellH}
-                    fill={outcomeFill(cell.outcome)}
-                    className={cx(styles.killMapCell, isHovered && styles.killMapCellHovered)}
-                    data-resist={cell.resist}
-                    data-hp={cell.hp}
-                    data-outcome={cell.outcome}
-                    onMouseEnter={() => setHoveredCell(cell)}
-                    onMouseLeave={() => setHoveredCell(null)}
-                  />
-                )
-              })
-            })}
-          </g>
+          {cellLayer}
+          {hoveredCell === null ? null : (
+            <rect
+              x={PAD_LEFT + resists.indexOf(hoveredCell.resist) * cellW}
+              y={PAD_TOP + (rowCount - 1 - hps.indexOf(hoveredCell.hp)) * cellH}
+              width={cellW}
+              height={cellH}
+              fill="none"
+              pointerEvents="none"
+              className={styles.killMapCellHovered}
+            />
+          )}
 
           {hpTicks.map((hp) => {
             const y = yForHp(hp)

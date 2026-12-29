@@ -45,10 +45,13 @@ function resistAxisLabel(axis: ResistAxis): string {
 
 function mergeRows(series: readonly ComboSeries[]): Row[] {
   const rows: Row[] = []
+  const pointsBySeries = series.map(
+    (item) => [item, new Map(item.points.map((point) => [point.x, point]))] as const,
+  )
   for (let x = 0; x <= RESIST_SWEEP_MAX; x += RESIST_SWEEP_STEP) {
     const row: Record<string, number> = { x }
-    for (const item of series) {
-      const point = item.points.find((candidate) => candidate.x === x)
+    for (const [item, byX] of pointsBySeries) {
+      const point = byX.get(x)
       if (point !== undefined) {
         row[item.seriesId] = percentOfTargetHp(point.total, item.targetHp)
       }

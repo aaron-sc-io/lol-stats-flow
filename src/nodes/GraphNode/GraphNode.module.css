@@ -6,17 +6,27 @@
   height: 100%;
 }
 
-/* The comparison table's own scroll box: wide tables scroll sideways
-   instead of spilling out of the node, and a height-resized node scrolls
-   the rows rather than clipping them. */
+/* The comparison table's own scroll box (above the chart): natural height,
+   wide tables scroll sideways, and once a height-resized node has shrunk the
+   chart to its minimum the rows scroll rather than spill. */
 .tableRegion {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
 }
 
+/* Last in the body so the chart's corner is the node's corner. In a
+   height-resized node it takes all space left under the table (its inline
+   min-height keeps the plot at MIN_CHART_HEIGHT) and the plot fits it. */
 .chartRegion {
   position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.chartRegion[data-fill="true"] {
+  flex: 1 1 0;
+  overflow: hidden;
 }
 
 .chartResizeHandle {
@@ -730,6 +740,7 @@
 .killMapCell {
   stroke: var(--surface-node);
   stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
   cursor: crosshair;
 }
 

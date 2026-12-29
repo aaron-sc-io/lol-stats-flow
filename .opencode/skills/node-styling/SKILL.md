@@ -88,9 +88,15 @@ useLayoutEffect(() => {
 ## 4. Charts
 
 - Chart height is local state, adjusted via `ChartResizeHandle` (bottom-right
-  grip, `position: absolute` in a `position: relative` `.chartRegion`). Resizing
-  the chart adds the same delta to a height-resized node so the elastic region
-  keeps its room; width is clamped to the node's `MIN_WIDTH`/`MAX_WIDTH`.
+  grip, `position: absolute` in a `position: relative` `.chartRegion`).
+- **The chart is the last body child, and its bottom-right corner is the
+  node's** (GraphNode: table above, chart below). For a content-sized node
+  the plot uses the state height. For a height-resized node, `.chartRegion[data-fill]`
+  is `flex: 1 1 0` and the plot is fitted to it (region height minus the
+  measured legend/slider chrome). Its inline `min-height` keeps the plot
+  at `MIN_CHART_HEIGHT`, so the table above shrinks and scrolls first. The
+  grip resizes the node itself; width is clamped to `MIN_WIDTH`/`MAX_WIDTH`.
+  Never leave empty space under the chart.
 - Recharts goes in `<ResponsiveContainer width="100%" height={chartHeight}>`;
   interactive charts get `className="nodrag nowheel"`.
 - Tooltips/popovers that must escape the node use `position: fixed` portals

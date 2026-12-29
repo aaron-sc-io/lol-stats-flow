@@ -235,4 +235,20 @@ describe("Graph: Effective Damage", () => {
     // Then the store updates killMapA
     expect(currentGraph().data.effective?.killMapA).toBe("combo-1__is-2")
   })
+
+  it("toggles the kill map between 250 and 100 HP per row from the header magnifier", () => {
+    // Given the kill map view at its default 250 HP per row
+    const { container } = renderEffectiveGraph({ view: "killMap" })
+    const toggle = screen.getByRole("button", { name: "Fine HP rows (100 HP per row)" })
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    expect(container.querySelector('rect[data-hp="250"]')).not.toBeNull()
+    expect(container.querySelector('rect[data-hp="100"]')).toBeNull()
+
+    // When the magnifier is clicked
+    fireEvent.click(toggle)
+
+    // Then it is pressed and the rows step by 100 HP
+    expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    expect(container.querySelector('rect[data-hp="100"]')).not.toBeNull()
+  })
 })
