@@ -7,6 +7,7 @@ import {
   buildKillMap,
   buildResistSweepPoints,
   type KillMapData,
+  type KillMapHpStep,
   type SweepVariant,
   startingHp,
 } from "./resist-sweep"
@@ -83,6 +84,7 @@ export function deriveGraphNodeData(
   nodes: readonly FlowNode[],
   edges: readonly FlowEdge[],
   snapshot: Snapshot,
+  killMapHpStep?: KillMapHpStep,
 ): GraphNodeDerivedData {
   const graphKind = graphData.graphKind ?? "targets"
   const resistAxis = graphData.effective?.resistAxis ?? "armor"
@@ -205,7 +207,13 @@ export function deriveGraphNodeData(
   }
   return {
     ...result,
-    killMap: buildKillMap(variantA, variantB, [mapTarget, ...otherMapTargets], resistAxis),
+    killMap: buildKillMap(
+      variantA,
+      variantB,
+      [mapTarget, ...otherMapTargets],
+      resistAxis,
+      killMapHpStep,
+    ),
     killMapA: optionA,
     killMapB: optionB,
   }

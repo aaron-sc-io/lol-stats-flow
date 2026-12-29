@@ -3,10 +3,12 @@ import type { ChartPoint } from "./chart-points"
 import type { ResistAxis } from "./types"
 
 export const RESIST_SWEEP_MAX = 400
-export const RESIST_SWEEP_STEP = 10
+export const RESIST_SWEEP_STEP = 2
 
-export const KILL_MAP_RESIST_STEP = 20
-export const KILL_MAP_HP_ROWS = 24
+export const KILL_MAP_RESIST_STEP = 5
+/** HP covered by one kill-map row; the node toggles between these. */
+export type KillMapHpStep = 100 | 250
+export const DEFAULT_KILL_MAP_HP_STEP: KillMapHpStep = 250
 
 export function startingHp(target: TargetSpec): number {
   return target.currentHp ?? target.maxHp
@@ -141,6 +143,7 @@ export function buildKillMap(
   b: SweepVariant,
   targets: readonly [TargetSpec, ...TargetSpec[]],
   axis: ResistAxis,
+  hpStep: KillMapHpStep = DEFAULT_KILL_MAP_HP_STEP,
 ): KillMapData {
   const [target] = targets
   const resists: number[] = []
@@ -157,11 +160,8 @@ export function buildKillMap(
     comboDamage(b.steps, b.kits, zeroResist),
   )
   const peakHp = Math.max(...targets.map(startingHp))
-  const hpStep = Math.max(
-    25,
-    Math.ceil(Math.max(peakDamage * 1.25, peakHp * 1.1) / KILL_MAP_HP_ROWS / 25) * 25,
-  )
-  const hps = Array.from({ length: KILL_MAP_HP_ROWS }, (_, index) => (index + 1) * hpStep)
+  const hpRows = Math.max(1, Math.ceil(Math.max(peakDamage * 1.25, peakHp * 1.1) / hpStep))
+  const hps = Array.from({ length: hpRows }, (_, index) => (index + 1) * hpStep)
   const cells: KillMapCell[] = []
   for (const hp of hps) {
     for (const resist of resists) {
