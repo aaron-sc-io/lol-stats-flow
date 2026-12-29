@@ -142,7 +142,7 @@ test.describe("Phase 5 — persistence", () => {
       await fitViewNow(page)
       const champion = nodeById(page, DEFAULT_CHAMPION_ID)
       const emptySlot = champion.getByLabel(/slot 2: choose item/).first()
-      await emptySlot.hover()
+      await emptySlot.click()
       const dialog = page.getByRole("dialog", { name: /slot 2: choose item/ })
       await expect(dialog).toBeVisible()
       await dialog.getByRole("textbox", { name: "Search" }).fill("Black Cleaver")

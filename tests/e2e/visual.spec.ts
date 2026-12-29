@@ -340,7 +340,7 @@ test.describe("Phase 4 AC #4 — ItemShop", () => {
     const totalBefore = await graph.locator("table tbody tr td.num").first().innerText()
 
     const slot = champion.getByLabel(/slot 2: choose item/).first()
-    await slot.hover()
+    await slot.click()
     const dialog = page.getByRole("dialog", { name: /slot 2: choose item/ })
     await expect(dialog).toBeVisible()
 
@@ -476,7 +476,7 @@ test.describe("Phase 4 — axe accessibility", () => {
     await page.keyboard.press("Escape")
 
     const slot = champion.getByLabel(/slot 2: choose item/).first()
-    await slot.hover()
+    await slot.click()
     await expect(page.getByRole("dialog", { name: /slot 2: choose item/ })).toBeVisible()
     const itemResults = await new AxeBuilder({ page }).analyze()
     const itemSeriousOrCritical = itemResults.violations.filter(
@@ -510,7 +510,7 @@ test.describe("Phase 4 AC #6 — screenshot baselines (100% DPR)", () => {
     await fitViewNow(page)
     const champion = nodeById(page, DEFAULT_CHAMPION_ID)
     const slot = champion.getByLabel(/slot 2: choose item/).first()
-    await slot.hover()
+    await slot.click()
     const dialog = page.getByRole("dialog", { name: /slot 2: choose item/ })
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveScreenshot("item-shop-open.png")
@@ -543,7 +543,7 @@ test.describe("Phase 4 AC #6 — screenshot baselines (200% DPR)", () => {
     await fitViewNow(page)
     const champion = nodeById(page, DEFAULT_CHAMPION_ID)
     const slot = champion.getByLabel(/slot 2: choose item/).first()
-    await slot.hover()
+    await slot.click()
     const dialog = page.getByRole("dialog", { name: /slot 2: choose item/ })
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveScreenshot("item-shop-open@2x.png")

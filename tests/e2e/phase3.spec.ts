@@ -116,7 +116,7 @@ test.describe("Phase 3 — graph model & nodes", () => {
         (await defaultGraph.locator("table tbody tr td.num").first().innerText()) ?? ""
 
       const emptySlot = defaultChampion.getByLabel(/slot 2: choose item/).first()
-      await emptySlot.hover()
+      await emptySlot.click()
       const dialog = page.getByRole("dialog", { name: /slot 2: choose item/ })
       await expect(dialog).toBeVisible()
       await dialog.getByRole("textbox", { name: "Search" }).fill("Black Cleaver")
@@ -139,7 +139,7 @@ test.describe("Phase 3 — graph model & nodes", () => {
 
       await brandChampion.getByRole("button", { name: "+ Add item set" }).click()
       const brandSlot = brandChampion.getByLabel(/slot 1: choose item/).first()
-      await brandSlot.hover()
+      await brandSlot.click()
       const itemDialog = page.getByRole("dialog", { name: /slot 1: choose item/ })
       await expect(itemDialog).toBeVisible()
       await itemDialog.getByRole("textbox", { name: "Search" }).fill("Liandry")
