@@ -184,6 +184,8 @@ export function ItemSlotControl({
       onSelect={onEquip}
       columns={7}
       compact
+      openOn="click"
+      resizable
       aria-label={`${slotLabel}: choose item`}
       searchPlaceholder="Search items…"
     />
